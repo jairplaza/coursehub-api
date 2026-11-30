@@ -9,13 +9,26 @@ import {
   Query,
   HttpCode,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { StudentsService } from './students.service';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
 import { FilterStudentsDto } from './dto/filter-students.dto';
 import { ParseSemesterPipe } from './pipes/parse-semester.pipe';
 
+@ApiTags('Students')
+@ApiBearerAuth('bearer')
+@ApiUnauthorizedResponse({
+  description: 'No autenticado o token JWT inválido',
+})
+@UseGuards(AuthGuard('jwt'))
 @Controller({ path: 'students', version: '1' })
 export class StudentsController {
   constructor(private readonly studentsService: StudentsService) {}

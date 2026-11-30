@@ -139,4 +139,18 @@ Con el servidor ejecutándose en `http://localhost:3000`, se lanzaron 10 peticio
 2. Verificar conexión WebSocket hacia `/notifications`:
    `node -e "const ws = new WebSocket('ws://localhost:3000/socket.io/?EIO=4&transport=websocket&nsp=/notifications'); ws.onopen = () => { console.log('Socket conectado a /socket.io/ (/notifications)'); ws.close(); }; ws.onerror = (e) => { console.error('Error:', e.message || e); };"`
 
-   
+
+## Revisión integral y refactorización final (Sesión 31)
+
+### 1. Riesgos evaluados (Impacto / Esfuerzo)
+* **Riesgo 1 (Seguridad y Contrato) — Impacto Alto / Esfuerzo Bajo:** `StudentsController` y `EnrollmentsController` carecían de `@UseGuards(AuthGuard('jwt'))` y de metadatos OpenAPI (`@ApiBearerAuth('bearer')`, `@ApiUnauthorizedResponse`), exponiendo rutas sin exigir autenticación JWT.
+* **Riesgo 2 (Calidad) — Impacto Medio / Esfuerzo Bajo:** `NotificationsGateway` (`/notifications`) cuenta con comprobación manual de conexión, pero no dispone aún de prueba unitaria automatizada en Jest.
+* **Riesgo 3 (Arquitectura) — Impacto Medio / Esfuerzo Alto:** `StudentsService` y `EnrollmentsService` mantienen acceso directo a TypeORM en lugar de desacoplarse mediante puertos o casos de uso dedicados.
+
+### 2. Refactorización aplicada y comprobación
+* **Cambio realizado:** Se seleccionó el **Riesgo 1** y se añadieron `@UseGuards(AuthGuard('jwt'))`, `@ApiTags`, `@ApiBearerAuth('bearer')` y `@ApiUnauthorizedResponse` en `src/students/students.controller.ts` y `src/enrollments/enrollments.controller.ts`.
+* **Verificación:** Se ejecutaron `npm run build` (compilación `nest build` limpia) y `npm test` (`11/11` suites y `16/16` pruebas unitarias aprobadas).
+
+### 3. Fuera de alcance en esta entrega
+* Refactorizar `StudentsService` y `EnrollmentsService` para desacoplar TypeORM o cambiar la arquitectura base ya funcional.
+* Agregar persistencia en base de datos, salas avanzadas o reintentos al gateway WebSocket en `/notifications`.
